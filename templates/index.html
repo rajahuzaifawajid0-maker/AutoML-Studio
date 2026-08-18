@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assay Bench — Classification Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600;1,9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:       #EAE2CE;
+    --paper-deep:  #DED2B4;
+    --card:        #F4EEDD;
+    --ink:         #262F27;
+    --ink-soft:    #5B6459;
+    --ink-faint:   #8B9086;
+    --line:        #C7BA98;
+    --brass:       #A47C2B;
+    --brass-soft:  #C9A75C;
+    --wax:         #8B2E22;
+    --wax-soft:    rgba(139,46,34,0.10);
+    --font-display:'Fraunces', serif;
+    --font-body:   'Public Sans', sans-serif;
+    --font-mono:   'IBM Plex Mono', monospace;
+    --font-stamp:  'Special Elite', monospace;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    position:relative;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 800px 500px at 12% -12%, rgba(164,124,43,0.12), transparent 60%),
+      radial-gradient(ellipse 700px 460px at 100% 0%, rgba(139,46,34,0.05), transparent 55%),
+      var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity:0.05;
+    mix-blend-mode:multiply;
+    pointer-events:none;
+    z-index:1;
+  }
+  a{ color:var(--wax); }
+
+  /* ---------- Masthead ---------- */
+  .masthead{
+    position:relative; z-index:2;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 22px 48px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand{ display:flex; align-items:center; gap:14px; }
+  .brand-seal{
+    width:42px; height:42px; border-radius:50%;
+    border:1.5px solid var(--brass);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-display); font-style:italic; font-weight:600;
+    color:var(--brass); font-size:14px;
+    background: radial-gradient(circle, rgba(164,124,43,0.10), transparent 70%);
+    flex-shrink:0;
+  }
+  .brand-text{ font-family:var(--font-display); font-weight:600; font-size:17px; line-height:1.2; }
+  .brand-text .sub{
+    display:block; font-family:var(--font-mono); font-size:10px;
+    letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-soft);
+    margin-top:3px;
+  }
+  .status-chip{
+    font-family:var(--font-mono); font-size:11px; letter-spacing:0.06em;
+    text-transform:uppercase; color:var(--ink-soft);
+    display:flex; align-items:center; gap:8px;
+    border:1px solid var(--line); padding:7px 13px; border-radius:20px;
+    background:var(--card);
+  }
+  .status-dot{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brass); box-shadow:0 0 0 3px rgba(164,124,43,0.18);
+  }
+
+  /* ---------- Hero (page 1 only) ---------- */
+  .hero{
+    position:relative; z-index:2;
+    max-width: 760px; margin:0 auto;
+    padding: 54px 48px 8px; text-align:center;
+  }
+  .hero-eyebrow{
+    font-family:var(--font-mono); font-size:11px; letter-spacing:0.18em;
+    text-transform:uppercase; color:var(--wax); margin-bottom:16px;
+  }
+  .hero-title{
+    font-family:var(--font-display); font-weight:600;
+    font-size:clamp(28px, 4vw, 44px); line-height:1.12;
+    margin:0 0 16px; letter-spacing:-0.01em;
+  }
+  .hero-title em{ font-style:italic; color:var(--brass); }
+  .hero-sub{
+    color:var(--ink-soft); font-size:15.5px; max-width:520px; margin:0 auto 10px; line-height:1.65;
+  }
+  .hero-byline{
+    font-family:var(--font-display); font-style:italic; font-size:14px;
+    color:var(--brass); margin:0;
+  }
+
+  /* ---------- Stage tracker ---------- */
+  .tracker{
+    position:relative; z-index:2;
+    display:flex; align-items:flex-start;
+    max-width:560px; margin:40px auto 0; padding:0 48px;
+  }
+  .tracker-step{ display:flex; flex-direction:column; align-items:center; gap:9px; width:110px; flex-shrink:0; }
+  .tracker-num{
+    width:34px; height:34px; border-radius:50%;
+    border:1.5px solid var(--line); background:var(--card);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-style:italic; font-weight:600;
+    font-size:14px; color:var(--ink-faint);
+    transition:border-color .3s ease, color .3s ease, box-shadow .3s ease, background .3s ease;
+  }
+  .tracker-step.active .tracker-num{ border-color:var(--brass); color:var(--brass); box-shadow:0 0 0 4px rgba(164,124,43,0.14); }
+  .tracker-step.done .tracker-num{ border-color:var(--wax); background:var(--wax); color:var(--paper); }
+  .tracker-label{
+    font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.07em;
+    text-transform:uppercase; color:var(--ink-faint); text-align:center;
+    transition:color .3s ease;
+  }
+  .tracker-step.active .tracker-label{ color:var(--ink); }
+  .tracker-step.done .tracker-label{ color:var(--wax); }
+  .tracker-line{ flex:1; height:1px; background:var(--line); margin-top:17px; position:relative; overflow:hidden; }
+  .tracker-line.filled::after{
+    content:""; position:absolute; inset:0; background:var(--wax);
+    animation:traceLine .5s ease forwards;
+  }
+  @keyframes traceLine{ from{ transform:scaleX(0); transform-origin:left; } to{ transform:scaleX(1); transform-origin:left; } }
+
+  /* ---------- Page viewport ---------- */
+  .viewport{ position:relative; z-index:2; max-width:720px; margin:38px auto 100px; padding:0 24px; }
+  .page{ display:none; }
+  .page.active{ display:block; animation:pageIn .45s ease; }
+  @keyframes pageIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+
+  .stage-card{
+    position:relative;
+    background:var(--card); border:1px solid var(--line);
+    border-radius:2px 14px 14px 14px;
+    box-shadow:0 14px 32px rgba(38,47,39,0.08);
+  }
+  .stage-tab{
+    position:absolute; top:-23px; left:26px;
+    background:var(--card); border:1px solid var(--line); border-bottom:none;
+    padding:6px 15px 11px; border-radius:8px 8px 0 0;
+    font-family:var(--font-mono); font-size:11px; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--ink-soft);
+    display:flex; align-items:center; gap:8px;
+  }
+  .stage-tab .numeral{ font-family:var(--font-display); font-style:italic; color:var(--brass); font-size:13.5px; }
+
+  .stamp{
+    position:absolute; top:20px; right:24px;
+    width:76px; height:76px; border-radius:50%;
+    border:2.5px solid var(--wax); color:var(--wax);
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-family:var(--font-stamp); font-size:9px; letter-spacing:0.02em;
+    text-transform:uppercase; line-height:1.3; padding:6px;
+    background:radial-gradient(circle, rgba(139,46,34,0.05), transparent 70%);
+    transform:rotate(-11deg) scale(0); opacity:0;
+  }
+  .stamp.show{ animation:stampIn .45s cubic-bezier(.34,1.56,.64,1) forwards; }
+  @keyframes stampIn{
+    0%{ transform:rotate(-11deg) scale(1.9); opacity:0; }
+    55%{ opacity:1; }
+    100%{ transform:rotate(-9deg) scale(1); opacity:1; }
+  }
+
+  .stage-head{ padding:32px 28px 0; padding-right:110px; }
+  .stage-title{ font-family:var(--font-display); font-weight:600; font-size:23px; margin:0 0 8px; }
+  .stage-desc{ color:var(--ink-soft); font-size:13.5px; line-height:1.65; max-width:560px; margin:0; }
+  .stage-body{ padding:22px 28px 30px; }
+
+  /* Specimen slot (dropzone) */
+  .slot{
+    border:2px dashed var(--line); border-radius:8px;
+    padding:38px 20px; text-align:center; cursor:pointer;
+    background:repeating-linear-gradient(135deg, rgba(164,124,43,0.03) 0 10px, transparent 10px 20px);
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .slot:hover, .slot.dragover{ border-color:var(--brass); background:rgba(164,124,43,0.06); }
+  .slot-icon{ font-family:var(--font-mono); color:var(--ink-faint); font-size:20px; margin-bottom:10px; }
+  .slot-text{ font-size:13.5px; color:var(--ink-soft); }
+  .slot-text strong{ color:var(--ink); }
+  .slot-hint{ font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); margin-top:7px; }
+  #file-input{ display:none; }
+
+  .file-chip{
+    display:none; align-items:center; gap:10px; margin-top:14px;
+    padding:10px 14px; background:var(--paper); border:1px solid var(--line);
+    border-radius:6px; font-family:var(--font-mono); font-size:12.5px;
+  }
+  .file-chip.show{ display:flex; }
+  .file-chip .name{ color:var(--ink); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .file-chip .size{ color:var(--ink-faint); }
+
+  .controls-row{ display:flex; align-items:center; gap:12px; margin-top:20px; flex-wrap:wrap; }
+
+  select{
+    font-family:var(--font-mono); font-size:13px;
+    background:var(--paper); border:1px solid var(--line); color:var(--ink);
+    padding:11px 14px; border-radius:4px; min-width:230px; cursor:pointer;
+  }
+  select:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+
+  button.btn{
+    font-family:var(--font-mono); font-size:12.5px; font-weight:600;
+    letter-spacing:0.05em; text-transform:uppercase;
+    color:var(--paper); background:var(--ink); border:1.5px solid var(--ink);
+    padding:12px 22px; border-radius:4px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:9px;
+    transition:background .2s ease, transform .12s ease, opacity .2s ease, color .2s ease;
+  }
+  button.btn:hover:not(:disabled){ background:var(--wax); border-color:var(--wax); }
+  button.btn:active:not(:disabled){ transform:translateY(1px); }
+  button.btn:disabled{ opacity:0.35; cursor:not-allowed; }
+  button.btn:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+
+  button.btn.ghost{ background:transparent; color:var(--wax); border-color:var(--wax); }
+  button.btn.ghost:hover:not(:disabled){ background:var(--wax); color:var(--paper); }
+
+  .spinner{
+    width:13px; height:13px; border-radius:50%;
+    border:2px solid rgba(234,226,206,0.35); border-top-color:var(--paper);
+    animation:spin .7s linear infinite; display:none;
+  }
+  .spinner.show{ display:inline-block; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* Result — renders raw HTML returned by the Flask endpoints */
+  .result{
+    margin-top:22px; padding-top:18px; border-top:1px dashed var(--line);
+    font-size:14px; display:none;
+  }
+  .result.show{ display:block; animation:reveal .4s ease; }
+  @keyframes reveal{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:translateY(0); } }
+  .result h1{
+    font-family:var(--font-mono); font-size:11.5px; letter-spacing:0.1em;
+    text-transform:uppercase; color:var(--wax); margin:0 0 12px;
+  }
+  .result h2{
+    font-family:var(--font-display); font-style:italic; font-weight:600;
+    font-size:17px; color:var(--ink); margin:22px 0 8px;
+  }
+  .result h3{
+    font-family:var(--font-mono); font-size:13px; font-weight:500;
+    color:var(--ink-soft); margin:6px 0;
+  }
+  .result hr{ border:none; border-top:1px dashed var(--line); margin:14px 0; }
+  .result table{ width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px; display:block; overflow-x:auto; }
+  .result th{
+    background:var(--ink); color:var(--paper); font-family:var(--font-mono);
+    font-size:10px; text-transform:uppercase; letter-spacing:0.04em;
+    padding:9px 11px; text-align:left; white-space:nowrap;
+  }
+  .result td{ border:1px solid var(--line); padding:7px 11px; text-align:left; white-space:nowrap; }
+  .result img{
+    max-width:100%; display:block; margin-top:10px;
+    border:7px solid var(--paper); outline:1px solid var(--line);
+    box-shadow:0 10px 22px rgba(38,47,39,0.14);
+  }
+  .result pre{
+    background:var(--paper); border:1px solid var(--line); border-radius:6px;
+    padding:16px; font-family:var(--font-mono); font-size:11.5px; color:var(--ink-soft);
+    overflow-x:auto; white-space:pre-wrap; margin-top:8px;
+  }
+  .result a{ font-family:var(--font-mono); font-size:12.5px; color:var(--wax); }
+
+  .error-msg{
+    margin-top:14px; padding:10px 14px; border-left:3px solid var(--wax);
+    background:var(--wax-soft); color:var(--wax);
+    font-family:var(--font-mono); font-size:12.5px; display:none;
+  }
+  .error-msg.show{ display:block; }
+
+  /* Continue-to-next-page control */
+  .continue-row{ display:flex; justify-content:flex-end; margin-top:26px; display:none; }
+  .continue-row.show{ display:flex; animation:reveal .4s ease; }
+
+  /* Sign-off block on the final page */
+  .signoff{
+    margin-top:34px; padding-top:22px; border-top:1px dashed var(--line);
+    display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;
+  }
+  .signoff-label{ font-family:var(--font-mono); font-size:9.5px; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-faint); }
+  .signoff-name{ font-family:var(--font-display); font-style:italic; font-weight:600; font-size:21px; color:var(--ink); margin-top:5px; }
+
+  footer{
+    position:relative; z-index:2;
+    text-align:center; padding:0 20px 50px;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-faint);
+    letter-spacing:0.04em;
+  }
+
+  @media (max-width: 640px){
+    .masthead{ padding:18px 22px; }
+    .hero{ padding:44px 22px 8px; }
+    .tracker{ padding:0 22px; max-width:100%; }
+    .tracker-step{ width:auto; }
+    .tracker-label{ display:none; }
+    .viewport{ padding:0 18px; }
+    .stage-head{ padding-right:28px; }
+    .stamp{
+      position:static; margin:14px 0 0; transform:rotate(-4deg) scale(1); opacity:1;
+      width:auto; height:auto; display:inline-flex; padding:5px 12px; border-radius:20px;
+    }
+    .stamp.show{ animation:none; }
+    .signoff{ flex-direction:column; align-items:flex-start; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .stamp.show{ animation:none; opacity:1; transform:rotate(-9deg) scale(1); }
+    .spinner{ animation:none; }
+    .result.show, .page.active, .continue-row.show{ animation:none; }
+    .tracker-line.filled::after{ animation:none; transform:scaleX(1); }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="masthead">
+    <div class="brand">
+      <div class="brand-seal">AB</div>
+      <div class="brand-text">Assay Bench<span class="sub">Classification Workbench</span></div>
+    </div>
+    <div class="status-chip"><span class="status-dot"></span>Ledger Open</div>
+  </div>
+
+  <!-- Hero intro — shown only on page 1 -->
+  <div class="hero" id="hero">
+    <div class="hero-eyebrow">Specimen Log №. 004</div>
+    <h1 class="hero-title">Bring a raw specimen.<br>Leave with a <em>trained model</em>.</h1>
+    <p class="hero-sub">Every dataset is logged, purified, and assayed against ten different instruments — one stage at a time.</p>
+    <p class="hero-byline">— compiled by Raja Huzaifa Wajid</p>
+  </div>
+
+  <!-- Stage tracker -->
+  <div class="tracker" id="tracker">
+    <div class="tracker-step active" id="tk-1">
+      <div class="tracker-num">I</div>
+      <div class="tracker-label">Intake</div>
+    </div>
+    <div class="tracker-line" id="tkline-1"></div>
+    <div class="tracker-step" id="tk-2">
+      <div class="tracker-num">II</div>
+      <div class="tracker-label">Purify</div>
+    </div>
+    <div class="tracker-line" id="tkline-2"></div>
+    <div class="tracker-step" id="tk-3">
+      <div class="tracker-num">III</div>
+      <div class="tracker-label">Assay</div>
+    </div>
+  </div>
+
+  <div class="viewport">
+
+    <!-- PAGE I : INTAKE -->
+    <div class="page active" data-page="1" id="page-1">
+      <div class="stage-card">
+        <div class="stage-tab"><span class="numeral">I</span> Intake</div>
+        <div class="stamp" id="stamp-1"></div>
+        <div class="stage-head">
+          <h2 class="stage-title">Log the specimen</h2>
+          <p class="stage-desc">Choose any CSV. It's filed on the bench so the next stage can pick it up automatically — nothing else to configure.</p>
+        </div>
+        <div class="stage-body">
+          <div class="slot" id="dropzone">
+            <div class="slot-icon">⇪</div>
+            <div class="slot-text"><strong>Click to browse</strong> or slide a CSV into the slot</div>
+            <div class="slot-hint">.CSV — any size</div>
+          </div>
+          <input type="file" id="file-input" accept=".csv" />
+
+          <div class="file-chip" id="file-chip">
+            <span class="name" id="file-name"></span>
+            <span class="size" id="file-size"></span>
+          </div>
+
+          <div class="controls-row">
+            <button class="btn" id="upload-btn" disabled>
+              <span class="spinner" id="upload-spinner"></span>
+              <span id="upload-btn-text">Log specimen</span>
+            </button>
+          </div>
+
+          <div class="error-msg" id="upload-error"></div>
+          <div class="result" id="upload-result"></div>
+
+          <div class="continue-row" id="continue-1">
+            <button class="btn ghost" id="continue-1-btn">Continue to Purify →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE II : PURIFY -->
+    <div class="page" data-page="2" id="page-2">
+      <div class="stage-card">
+        <div class="stage-tab"><span class="numeral">II</span> Purify</div>
+        <div class="stamp" id="stamp-2"></div>
+        <div class="stage-head">
+          <h2 class="stage-title">Run purification</h2>
+          <p class="stage-desc">Repairs missing values, encodes categorical columns, scales features, strikes duplicate rows, and records the train/test split — one pass, fully logged.</p>
+        </div>
+        <div class="stage-body">
+          <div class="controls-row">
+            <button class="btn" id="preprocess-btn">
+              <span class="spinner" id="preprocess-spinner"></span>
+              <span id="preprocess-btn-text">Run purification</span>
+            </button>
+          </div>
+
+          <div class="error-msg" id="preprocess-error"></div>
+          <div class="result" id="preprocess-result"></div>
+
+          <div class="continue-row" id="continue-2">
+            <button class="btn ghost" id="continue-2-btn">Continue to Assay →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE III : ASSAY -->
+    <div class="page" data-page="3" id="page-3">
+      <div class="stage-card">
+        <div class="stage-tab"><span class="numeral">III</span> Assay</div>
+        <div class="stamp" id="stamp-3"></div>
+        <div class="stage-head">
+          <h2 class="stage-title">Choose an instrument</h2>
+          <p class="stage-desc">Trains the chosen classifier on the purified split and reads out accuracy, precision, recall, F1, a confusion matrix, and the full classification report.</p>
+        </div>
+        <div class="stage-body">
+          <div class="controls-row">
+            <select id="model-select" aria-label="Instrument">
+              <option value="Logistic Regression">Logistic Regression</option>
+              <option value="KNN">K-Nearest Neighbors</option>
+              <option value="Decision Tree">Decision Tree</option>
+              <option value="Random Forest">Random Forest</option>
+              <option value="SVM">Support Vector Machine</option>
+              <option value="Naive Bayes">Naive Bayes</option>
+              <option value="Gradient Boosting">Gradient Boosting</option>
+              <option value="AdaBoost">AdaBoost</option>
+              <option value="Extra Trees">Extra Trees</option>
+              <option value="XGBoost">XGBoost</option>
+            </select>
+            <button class="btn" id="train-btn">
+              <span class="spinner" id="train-spinner"></span>
+              <span id="train-btn-text">Run assay</span>
+            </button>
+          </div>
+
+          <div class="error-msg" id="train-error"></div>
+          <div class="result" id="train-result"></div>
+
+          <div class="signoff" id="signoff" style="display:none;">
+            <div>
+              <div class="signoff-label">Report prepared by</div>
+              <div class="signoff-name">Raja Huzaifa Wajid</div>
+            </div>
+            <button class="btn ghost" id="restart-btn">Start a new ledger</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>Assay Bench — every specimen logged, purified, and assayed here. Ledger kept by Raja Huzaifa Wajid.</footer>
+
+<script>
+  // ---------- State ----------
+  let selectedFile = null;
+
+  // ---------- Elements ----------
+  const dropzone       = document.getElementById('dropzone');
+  const fileInput      = document.getElementById('file-input');
+  const fileChip       = document.getElementById('file-chip');
+  const fileNameEl     = document.getElementById('file-name');
+  const fileSizeEl     = document.getElementById('file-size');
+  const uploadBtn      = document.getElementById('upload-btn');
+  const preprocessBtn  = document.getElementById('preprocess-btn');
+  const trainBtn       = document.getElementById('train-btn');
+  const heroEl         = document.getElementById('hero');
+
+  // ---------- Helpers ----------
+  function formatSize(bytes){
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+    return (bytes/(1024*1024)).toFixed(1) + ' MB';
+  }
+
+  function goToPage(n){
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + n).classList.add('active');
+    heroEl.style.display = (n === 1) ? '' : 'none';
+
+    for (let i = 1; i <= 3; i++){
+      const step = document.getElementById('tk-' + i);
+      step.classList.remove('active','done');
+      if (i < n) step.classList.add('done');
+      else if (i === n) step.classList.add('active');
+    }
+    for (let i = 1; i <= 2; i++){
+      document.getElementById('tkline-' + i).classList.toggle('filled', i < n);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function stampStage(n, label){
+    const stamp = document.getElementById('stamp-' + n);
+    if (stamp){ stamp.textContent = label; stamp.classList.add('show'); }
+  }
+
+  function setBusy(btnId, spinnerId, textId, busy, busyLabel, idleLabel){
+    const btn = document.getElementById(btnId);
+    const spinner = document.getElementById(spinnerId);
+    const label = document.getElementById(textId);
+    btn.disabled = busy;
+    spinner.classList.toggle('show', busy);
+    label.textContent = busy ? busyLabel : idleLabel;
+  }
+
+  function showError(id, msg){
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.classList.add('show');
+  }
+  function clearError(id){
+    document.getElementById(id).classList.remove('show');
+  }
+
+  // ---------- Dropzone interactions ----------
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length) handleFile(e.target.files[0]);
+  });
+
+  function handleFile(file){
+    selectedFile = file;
+    fileNameEl.textContent = file.name;
+    fileSizeEl.textContent = formatSize(file.size);
+    fileChip.classList.add('show');
+    uploadBtn.disabled = false;
+    clearError('upload-error');
+  }
+
+  // ---------- Page I: Intake ----------
+  uploadBtn.addEventListener('click', async () => {
+    if (!selectedFile) return;
+    clearError('upload-error');
+    setBusy('upload-btn','upload-spinner','upload-btn-text', true, 'Logging…', 'Log specimen');
+
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+
+    try{
+      const res = await fetch('/upload', { method:'POST', body: formData });
+      const html = await res.text();
+      if (!res.ok) throw new Error(html || ('Server responded with ' + res.status));
+
+      const resultEl = document.getElementById('upload-result');
+      resultEl.innerHTML = html;
+      resultEl.classList.add('show');
+
+      stampStage(1, 'Logged');
+      document.getElementById('continue-1').classList.add('show');
+
+    } catch(err){
+      showError('upload-error', 'Could not log that specimen — ' + err.message);
+    } finally {
+      setBusy('upload-btn','upload-spinner','upload-btn-text', false, 'Logging…', 'Log specimen');
+    }
+  });
+
+  document.getElementById('continue-1-btn').addEventListener('click', () => goToPage(2));
+
+  // ---------- Page II: Purify ----------
+  preprocessBtn.addEventListener('click', async () => {
+    clearError('preprocess-error');
+    setBusy('preprocess-btn','preprocess-spinner','preprocess-btn-text', true, 'Purifying…', 'Run purification');
+
+    try{
+      const res = await fetch('/preprocess');
+      const html = await res.text();
+      if (!res.ok) throw new Error(html || ('Server responded with ' + res.status));
+
+      const resultEl = document.getElementById('preprocess-result');
+      resultEl.innerHTML = html;
+      resultEl.classList.add('show');
+
+      stampStage(2, 'Purified');
+      document.getElementById('continue-2').classList.add('show');
+
+    } catch(err){
+      showError('preprocess-error', 'Purification failed — ' + err.message);
+    } finally {
+      setBusy('preprocess-btn','preprocess-spinner','preprocess-btn-text', false, 'Purifying…', 'Run purification');
+    }
+  });
+
+  document.getElementById('continue-2-btn').addEventListener('click', () => goToPage(3));
+
+  // ---------- Page III: Assay ----------
+  trainBtn.addEventListener('click', async () => {
+    clearError('train-error');
+    setBusy('train-btn','train-spinner','train-btn-text', true, 'Assaying…', 'Run assay');
+
+    const model = document.getElementById('model-select').value;
+    const formData = new FormData();
+    formData.append('model', model);
+
+    try{
+      const res = await fetch('/train', { method:'POST', body: formData });
+      const html = await res.text();
+      if (!res.ok) throw new Error(html || ('Server responded with ' + res.status));
+
+      // cache-bust the chart images so a re-run always shows the fresh plates
+      const stamp = Date.now();
+      const busted = html
+        .replace('/static/confusion_matrix.png', '/static/confusion_matrix.png?t=' + stamp)
+        .replace('/static/metrics_chart.png', '/static/metrics_chart.png?t=' + stamp);
+
+      const resultEl = document.getElementById('train-result');
+      resultEl.innerHTML = busted;
+      resultEl.classList.add('show');
+
+      stampStage(3, 'Assayed');
+      document.getElementById('signoff').style.display = 'flex';
+
+    } catch(err){
+      showError('train-error', 'Assay failed — ' + err.message);
+    } finally {
+      setBusy('train-btn','train-spinner','train-btn-text', false, 'Assaying…', 'Run assay');
+    }
+  });
+
+  // ---------- Restart ----------
+  document.getElementById('restart-btn').addEventListener('click', () => {
+    selectedFile = null;
+    fileChip.classList.remove('show');
+    uploadBtn.disabled = true;
+    fileInput.value = '';
+
+    ['upload-result','preprocess-result','train-result'].forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove('show');
+      el.innerHTML = '';
+    });
+    ['continue-1','continue-2'].forEach(id => document.getElementById(id).classList.remove('show'));
+    ['stamp-1','stamp-2','stamp-3'].forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove('show');
+      el.textContent = '';
+    });
+    document.getElementById('signoff').style.display = 'none';
+
+    goToPage(1);
+  });
+</script>
+
+</body>
+</html>
